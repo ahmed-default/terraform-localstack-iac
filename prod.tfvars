@@ -1,0 +1,9 @@
+environment         = "prod"
+vpc_cidr            = "10.20.0.0/16"
+public_subnet_cidr  = "10.20.1.0/24"
+private_subnet_cidr = "10.20.2.0/24"
+availability_zones  = ["us-east-1a", "us-east-1b"]
+instance_type       = "t3.small"
+root_volume_size    = 20
+allowed_app_cidr    = "10.20.0.0/16"
+bucket_suffix       = "prod01"
