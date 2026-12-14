@@ -15,10 +15,16 @@ resource "aws_instance" "app" {
     http_tokens   = "required"
   }
 
-  root_block_device {
-    volume_type = "gp3"
-    volume_size = var.root_volume_size
-    encrypted   = true
+  # LocalStack 3.8 cannot serve the root block device read: the provider fails
+  # with "collecting instance settings: couldn't find resource"
+  # (localstack#6062). The block is emitted only when targeting real AWS.
+  dynamic "root_block_device" {
+    for_each = var.use_localstack ? [] : [1]
+    content {
+      volume_type = "gp3"
+      volume_size = var.root_volume_size
+      encrypted   = true
+    }
   }
 
   user_data = <<-EOT
@@ -51,10 +57,16 @@ resource "aws_instance" "worker" {
     http_tokens   = "required"
   }
 
-  root_block_device {
-    volume_type = "gp3"
-    volume_size = var.root_volume_size
-    encrypted   = true
+  # LocalStack 3.8 cannot serve the root block device read: the provider fails
+  # with "collecting instance settings: couldn't find resource"
+  # (localstack#6062). The block is emitted only when targeting real AWS.
+  dynamic "root_block_device" {
+    for_each = var.use_localstack ? [] : [1]
+    content {
+      volume_type = "gp3"
+      volume_size = var.root_volume_size
+      encrypted   = true
+    }
   }
 
   tags = {
