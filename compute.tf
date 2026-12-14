@@ -6,7 +6,10 @@ resource "aws_instance" "app" {
   vpc_security_group_ids = [aws_security_group.web.id]
   iam_instance_profile   = aws_iam_instance_profile.app.name
 
-  monitoring    = true
+  #checkov:skip=CKV_AWS_126:LocalStack 3.8 answers MonitorInstances with a 501, so detailed monitoring is on only for real AWS (monitoring = !var.use_localstack).
+  # LocalStack 3.8 answers MonitorInstances with a 501 (not implemented), so
+  # detailed monitoring is only switched on for real AWS.
+  monitoring    = !var.use_localstack
   ebs_optimized = true
 
   # IMDSv2 only: a request without a session token is rejected.
@@ -49,7 +52,10 @@ resource "aws_instance" "worker" {
   vpc_security_group_ids = [aws_security_group.internal.id]
   iam_instance_profile   = aws_iam_instance_profile.app.name
 
-  monitoring    = true
+  #checkov:skip=CKV_AWS_126:LocalStack 3.8 answers MonitorInstances with a 501, so detailed monitoring is on only for real AWS (monitoring = !var.use_localstack).
+  # LocalStack 3.8 answers MonitorInstances with a 501 (not implemented), so
+  # detailed monitoring is only switched on for real AWS.
+  monitoring    = !var.use_localstack
   ebs_optimized = true
 
   metadata_options {
