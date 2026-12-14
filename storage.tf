@@ -40,7 +40,11 @@ resource "aws_s3_bucket_public_access_block" "artifacts" {
   restrict_public_buckets = true
 }
 
+# LocalStack 3.8 accepts the lifecycle rules but never reports them back, so the
+# provider waits three minutes and fails. The resource is created only against
+# real AWS; with LocalStack the rules are skipped (see README).
 resource "aws_s3_bucket_lifecycle_configuration" "artifacts" {
+  count  = var.use_localstack ? 0 : 1
   bucket = aws_s3_bucket.artifacts.id
 
   rule {
