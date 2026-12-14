@@ -115,6 +115,27 @@ requests:
 The LocalStack job is the part that matters: it proves the configuration applies
 cleanly, not just that it parses.
 
+## Two emulator limits this repo works around
+
+LocalStack 3.8.1 does not serve two things this configuration wants, so both are
+switched off when `use_localstack = true` and switched on for real AWS:
+
+- **Root block device on the instances.** The provider fails with
+  `collecting instance settings: couldn't find resource` when an `aws_instance`
+  carries a `root_block_device` block, because LocalStack never reports the
+  device back (localstack#6062). With LocalStack the block is not emitted, so the
+  instances get whatever default volume the mock gives them. On real AWS the
+  block is emitted with gp3 and encryption on.
+- **The S3 lifecycle rule.** LocalStack accepts `PutBucketLifecycleConfiguration`
+  but never returns the rules, so the provider waits three minutes and then
+  fails. Against LocalStack the resource has `count = 0`; against real AWS it
+  applies the abort-incomplete-multipart and noncurrent-version rules.
+
+Both switches hang off the same `use_localstack` variable, so the real-AWS path
+is unchanged. The cost is honest: CI proves the parts LocalStack can serve, and
+these two are plan-only there. `terraform plan` still shows them in the graph,
+and Checkov still scans them, because both are plain HCL.
+
 ## Design decisions
 
 **Two subnets, one AZ each.** A public subnet whose route table sends 0.0.0.0/0
