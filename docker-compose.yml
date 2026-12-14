@@ -1,0 +1,29 @@
+# LocalStack: the AWS APIs this stack calls, running in one container.
+#
+# The image is pinned to 3.8.1 on purpose. Newer LocalStack releases require a
+# LOCALSTACK_AUTH_TOKEN to start, and running a real EC2 instance needs a paid
+# plan. 3.8.1 is the last community line that starts with no account and mocks
+# EC2 at the API level, which is exactly what this project needs.
+services:
+  localstack:
+    image: localstack/localstack:3.8.1
+    container_name: tf-localstack
+    ports:
+      - "4566:4566"
+    environment:
+      # Only the services this stack uses. Faster startup, less noise.
+      - SERVICES=s3,ec2,iam,sts
+      - DEBUG=0
+      - PERSISTENCE=0
+      - AWS_DEFAULT_REGION=us-east-1
+    volumes:
+      - localstack-data:/var/lib/localstack
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:4566/_localstack/health || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 10s
+
+volumes:
+  localstack-data:
